@@ -32,3 +32,20 @@ Every build gets its own number and its own commit. Nothing is edited in place, 
 - `b:` and `expr:` attributes must stay byte-correct; Blogger rejects malformed XML.
 - CSS inside `<b:skin>` must be wrapped in `/*<![CDATA[*/ ... /*]]>*/`; JS inside `//<![CDATA[ ... //]]>`.
 - Never upload a build whose rendered output has not been checked.
+
+## JavaScript formatting status (26 Dec)
+
+The JS lives in 8 `<script>//<![CDATA[ ... //]]></script>` blocks, numbered 0-7 in document order. Formatting was tried one block at a time against theme267, uploading and checking home (slider, ticker, fixtures table), a post (header chip) and the match page (pitch) after each.
+
+| block | size | formatted result |
+| --- | --- | --- |
+| 0 | 8.8 KB | SAFE - formatted, all five checks passed (theme270) |
+| 1 | 2.9 KB | BREAKS the post header chip (no chip, row sometimes absent) |
+| 2 | 2.6 KB | BREAKS the post header chip |
+| 3 | 1.9 KB | BREAKS the post header chip |
+| 4 | 2.6 KB | BREAKS the post header row entirely (row not built at all) |
+| 5 | 141 KB | BREAKS the fixtures table (section collapses to 0 height while the API still returns games) |
+| 6 | 2.0 KB | not tested |
+| 7 | 17.9 KB | not tested |
+
+Do not reformat blocks 1-5 blind. Each one was formatted with Prettier (syntax valid, and for most of them the token stream matched the original apart from added parentheses) and each one still broke the page at runtime, so a syntax check is not evidence here. theme267 is the live theme and the safe base for any future JS work.
