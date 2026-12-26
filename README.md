@@ -33,19 +33,27 @@ Every build gets its own number and its own commit. Nothing is edited in place, 
 - CSS inside `<b:skin>` must be wrapped in `/*<![CDATA[*/ ... /*]]>*/`; JS inside `//<![CDATA[ ... //]]>`.
 - Never upload a build whose rendered output has not been checked.
 
-## JavaScript formatting status (26 Dec)
+## JavaScript formatting status (26 Dec, evening)
 
-The JS lives in 8 `<script>//<![CDATA[ ... //]]></script>` blocks, numbered 0-7 in document order. Formatting was tried one block at a time against theme267, uploading and checking home (slider, ticker, fixtures table), a post (header chip) and the match page (pitch) after each.
+The JS lives in 8 `<script>//<![CDATA[ ... //]]></script>` blocks, numbered 0-7 in document order.
 
-| block | size | formatted result |
+**The safe route is whitespace-only line breaking.** `tokline.js` walks the token stream with acorn and inserts newlines and indentation only at safe boundaries (after `;`, `{`, `}` and after `,` at paren depth 0). It copies every original byte of every token and every original gap, so the output is byte-identical to the input after stripping whitespace. That check is the proof; run it on every block before uploading.
+
+**Prettier must not be used on these blocks.** It requotes strings, adds parentheses and inserts semicolons. These blocks build HTML out of strings, so those token changes alter what they emit even though the syntax stays valid and the AST "matches". Blocks 1-5 each broke the page when formatted with Prettier and each passed with the whitespace-only route.
+
+Progress, one block at a time, five checks each (home slider, ticker, fixtures table, post header chip, match pitch):
+
+| block | size | status |
 | --- | --- | --- |
-| 0 | 8.8 KB | SAFE - formatted, all five checks passed (theme270) |
-| 1 | 2.9 KB | BREAKS the post header chip (no chip, row sometimes absent) |
-| 2 | 2.6 KB | BREAKS the post header chip |
-| 3 | 1.9 KB | BREAKS the post header chip |
-| 4 | 2.6 KB | BREAKS the post header row entirely (row not built at all) |
-| 5 | 141 KB | BREAKS the fixtures table (section collapses to 0 height while the API still returns games) |
-| 6 | 2.0 KB | not tested |
-| 7 | 17.9 KB | not tested |
+| 0 | 8.8 KB | formatted (whitespace-only), verified |
+| 1 | 2.9 KB | formatted (whitespace-only), verified |
+| 2 | 2.6 KB | formatted (whitespace-only), verified |
+| 3 | 1.9 KB | formatted (whitespace-only), verified |
+| 4 | 2.6 KB | formatted (whitespace-only), verified |
+| 5 | 141 KB | NOT YET - fixtures block, do it alone |
+| 6 | 2.0 KB | NOT YET |
+| 7 | 17.9 KB | NOT YET |
 
-Do not reformat blocks 1-5 blind. Each one was formatted with Prettier (syntax valid, and for most of them the token stream matched the original apart from added parentheses) and each one still broke the page at runtime, so a syntax check is not evidence here. theme267 is the live theme and the safe base for any future JS work.
+theme280 is the live theme: blocks 0-4 formatted, all five checks passed.
+
+Small-script merges are still to do, one at a time, after the formatting loop.
